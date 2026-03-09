@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>酒单编辑与打印工具</title>
     <style>
         :root {
-            --bg-color: #e5e5ea; /* 加深背景色，让A4预览更突出 */
+            --bg-color: #e5e5ea;
             --text-main: #1d1d1f;
         }
 
@@ -27,13 +27,13 @@
             margin: 0 auto 20px;
         }
 
-            .editor-container h2 {
-                margin-top: 0;
-                font-size: 1.2rem;
-                color: var(--text-main);
-                border-bottom: 1px solid #eee;
-                padding-bottom: 10px;
-            }
+        .editor-container h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
 
         .input-grid {
             display: grid;
@@ -46,9 +46,9 @@
             flex-direction: column;
         }
 
-            .input-group.full-width {
-                grid-column: span 2;
-            }
+        .input-group.full-width {
+            grid-column: span 2;
+        }
 
         label {
             font-size: 0.85rem;
@@ -66,9 +66,9 @@
             transition: border-color 0.2s;
         }
 
-            input:focus {
-                border-color: #007aff;
-            }
+        input:focus {
+            border-color: #007aff;
+        }
 
         .print-btn {
             width: 100%;
@@ -84,10 +84,6 @@
             transition: background-color 0.2s;
         }
 
-            .print-btn:hover {
-                background-color: #333;
-            }
-
         /* ------------------ 预览区样式 ------------------ */
         .preview-section-title {
             max-width: 800px;
@@ -98,45 +94,40 @@
         }
 
         .preview-wrapper {
-            max-width: 800px; /* 限制容器宽度 */
+            max-width: 800px;
             margin: 0 auto;
-            overflow-x: auto; /* 允许横向滚动 */
+            overflow-x: auto;
             background-color: transparent;
-            /* 增加内边距，让白纸阴影显示更完整 */
             padding-bottom: 20px;
         }
 
-        /* 模拟 A4 纸张横板 */
         .print-canvas {
-            width: 297mm; /* A4 宽度 */
-            height: 210mm; /* A4 高度 */
+            width: 297mm;
+            height: 210mm;
             background: white;
             position: relative;
             box-sizing: border-box;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15); /* 纸张阴影效果 */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             transform-origin: top left;
         }
 
-        /* 酒单实际排版内容：整体高度15cm，稍微上移 */
         .label-content {
-            width: 270mm; /* 留出左右边距 */
-            height: 150mm; /* 限制酒单高度为 15cm */
+            width: 270mm;
+            height: 150mm;
             margin: 0 auto;
-            padding-top: 10mm; /* 整体上移 */
+            padding-top: 10mm;
             display: flex;
             flex-direction: column;
             color: #111;
         }
 
-        /* 上半部分：序号 + 信息 */
         .top-section {
             display: flex;
             align-items: stretch;
-            flex-grow: 1; /* 占据上方剩余空间 */
+            flex-grow: 1;
             padding-top: 10mm;
         }
 
-        /* 黑底白字序号框 */
         .serial-box {
             background-color: #1a1a1a;
             color: white;
@@ -147,10 +138,8 @@
             font-size: 140px;
             font-weight: 900;
             margin-right: 15mm;
-            /* 标准矩形，还原图片中的黑底白字 */
         }
 
-        /* 右侧文字信息 */
         .info-box {
             flex: 1;
             display: flex;
@@ -180,15 +169,13 @@
             color: #222;
         }
 
-        /* 贯穿整个酒单的长横线 */
         .divider-line {
             width: 100%;
             height: 3px;
             background-color: #1a1a1a;
-            margin: 8mm 0; /* 控制横线与上下内容的间距 */
+            margin: 8mm 0;
         }
 
-        /* 下半部分：价格 */
         .bottom-section {
             display: flex;
             justify-content: center;
@@ -202,37 +189,43 @@
             font-weight: 900;
         }
 
-            .price-group .vol {
-                font-size: 42px;
-                color: #333;
-                margin-right: 15px;
-            }
+        .price-group .vol {
+            font-size: 42px;
+            color: #333;
+            margin-right: 15px;
+        }
 
-        /* ------------------ 打印专用样式 ------------------ */
+        /* ------------------ 打印专用样式 (修复水印) ------------------ */
         @media print {
             @page {
-                size: A4 landscape; /* 强制A4横板 */
-                margin: 0; /* 去除浏览器默认页边距 */
+                size: A4 landscape;
+                margin: 0; /* 核心：设为0可诱导Safari隐藏页眉页脚 */
             }
 
             body {
                 background: none;
                 padding: 0;
+                margin: 0;
+                -webkit-print-color-adjust: exact; /* 确保黑底白字准确 */
             }
-            /* 打印时隐藏不必要的界面 */
-            .editor-container, .preview-section-title {
-                display: none;
+
+            .editor-container, .preview-section-title, .print-btn {
+                display: none !important;
             }
 
             .preview-wrapper {
                 padding: 0;
+                margin: 0;
                 overflow: visible;
                 max-width: none;
+                height: auto !important;
             }
 
             .print-canvas {
-                box-shadow: none; /* 去除打印时的纸张阴影 */
-                transform: none !important; /* 恢复 1:1 真实尺寸 */
+                box-shadow: none;
+                transform: none !important;
+                position: static;
+                margin: 0 auto;
             }
         }
     </style>
@@ -283,7 +276,7 @@
                 <input type="text" id="in-price2" value="￥:60" oninput="updatePreview()">
             </div>
         </div>
-        <button class="print-btn" onclick="window.print()">连接Wi-Fi打印机并打印</button>
+        <button class="print-btn" onclick="window.print()">连接打印机并打印</button>
     </div>
 
     <div class="preview-section-title">A4横板打印预览：</div>
@@ -307,9 +300,7 @@
                         <div class="info-row-3" id="out-style">社乐浑浊IPA</div>
                     </div>
                 </div>
-
                 <div class="divider-line"></div>
-
                 <div class="bottom-section">
                     <div class="price-group">
                         <span class="vol" id="out-vol1">330ml</span>
@@ -325,16 +316,42 @@
     </div>
 
     <script>
-        // 手机端/小屏幕 预览比例自适应 (缩放A4纸大小以适应屏幕宽度)
+        // 1. 初始化：从本地存储加载数据
+        window.onload = function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                const savedValue = localStorage.getItem('beer_' + input.id);
+                if (savedValue !== null) {
+                    input.value = savedValue;
+                }
+            });
+            updatePreview();
+            adjustPreviewScale();
+        };
+
+        // 2. 核心：同步预览并保存到本地
+        function updatePreview() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                // 保存数据到 localStorage
+                localStorage.setItem('beer_' + input.id, input.value);
+                
+                // 同步到预览区域
+                const outputId = input.id.replace('in-', 'out-');
+                const outputElement = document.getElementById(outputId);
+                if (outputElement) {
+                    outputElement.innerText = input.value;
+                }
+            });
+        }
+
         function adjustPreviewScale() {
             const wrapper = document.querySelector('.preview-wrapper');
             const canvas = document.getElementById('print-canvas');
             const wrapperWidth = wrapper.clientWidth;
-            // A4 297mm 约合 1122px
             if (wrapperWidth < 1122 && wrapperWidth > 0) {
                 const scale = wrapperWidth / 1122;
                 canvas.style.transform = `scale(${scale})`;
-                // 动态调整容器高度，防止下方留白过多
                 wrapper.style.height = `${(794 * scale) + 20}px`;
             } else {
                 canvas.style.transform = 'none';
@@ -342,24 +359,7 @@
             }
         }
 
-        // 监听窗口尺寸变化
         window.addEventListener('resize', adjustPreviewScale);
-        // 初始化缩放
-        document.addEventListener('DOMContentLoaded', adjustPreviewScale);
-
-        // 实时同步输入框与预览区的数据
-        function updatePreview() {
-            document.getElementById('out-serial').innerText = document.getElementById('in-serial').value;
-            document.getElementById('out-region').innerText = document.getElementById('in-region').value;
-            document.getElementById('out-brand').innerText = document.getElementById('in-brand').value;
-            document.getElementById('out-abv').innerText = document.getElementById('in-abv').value;
-            document.getElementById('out-name').innerText = document.getElementById('in-name').value;
-            document.getElementById('out-style').innerText = document.getElementById('in-style').value;
-            document.getElementById('out-vol1').innerText = document.getElementById('in-vol1').value;
-            document.getElementById('out-price1').innerText = document.getElementById('in-price1').value;
-            document.getElementById('out-vol2').innerText = document.getElementById('in-vol2').value;
-            document.getElementById('out-price2').innerText = document.getElementById('in-price2').value;
-        }
     </script>
 </body>
 </html>
